@@ -54,6 +54,7 @@ Unit::Unit(string t,string n){
 	}
 	hp = hpmax;	
 	guard_on = false;
+	dodge_on = false;
 	equipment = NULL;
 }
 
@@ -72,16 +73,51 @@ void Unit::showStatus(){
 	}
 }
 
+Equipment::Equipment(int x ,int y ,int z ){
+    hpmax = x;
+    atk = y; 
+    def = z;
+}
+
+vector<int> Equipment::getStat(){
+    vector<int> stat;
+    stat.push_back(hpmax);
+    stat.push_back(atk);
+    stat.push_back(def);
+    return stat;
+}
+
+void Unit::equip(Equipment *item){
+    if(equipment != NULL){
+        vector<int> before = equipment->getStat();
+        hpmax -= before[0];
+        atk -= before[1];
+        def -= before[2];
+    }
+    vector<int> stat = item->getStat();
+    hpmax += stat[0];
+    atk += stat[1]; 
+    def += stat[2];
+	if(hp>hpmax) hp = hpmax;
+    equipment = item;
+}
+
 void Unit::newTurn(){
 	guard_on = false; 
+	dodge_on = false;
 }
 
 int Unit::beAttacked(int oppatk){
 	int dmg;
 	if(oppatk > def){
 		dmg = oppatk-def;	
-		if(guard_on) dmg = dmg/3;
-	}	
+		if(guard_on){ dmg = dmg/3;
+		}else if(dodge_on){
+		    int r = rand()%2;
+		    if(r == 0) dmg = 0;
+		    else dmg *= 2;
+		}
+	}
 	hp -= dmg;
 	if(hp <= 0){hp = 0;}
 	
@@ -101,7 +137,15 @@ int Unit::heal(){
 
 void Unit::guard(){
 	guard_on = true;
-}	
+}
+
+int Unit::ultimateAttack(Unit &opp){
+    return opp.beAttacked(2*atk);
+}
+
+void Unit::dodge(){
+    dodge_on = true;
+}
 
 bool Unit::isDead(){
 	if(hp <= 0) return true;
